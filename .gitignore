@@ -1,0 +1,18 @@
+# 依赖与构建产物（本项目为免构建的原生 MV3 扩展，预留以防后续接入打包工具）
+node_modules/
+dist/
+build/
+*.zip
+*.crx
+*.pem
+
+# 本地测试与临时文件
+temp/
+test_*.js
+*.log
+.DS_Store
+Thumbs.db
+
+# 编辑器与系统
+.vscode/
+.idea/

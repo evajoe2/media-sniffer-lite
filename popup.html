@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <div class="title">媒体嗅探 <span id="count" class="badge">0</span><span class="ver" id="ver"></span></div>
+    <div class="actions">
+      <button id="refresh" title="刷新列表">刷新</button>
+      <button id="clear" title="清空本页记录">清空</button>
+      <button id="opts" title="设置">设置</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <label><input type="checkbox" id="patchReferer" checked /> 自动补 Referer</label>
+    <span id="status" class="status"></span>
+  </div>
+
+  <div id="list" class="list"></div>
+
+  <div id="empty" class="empty">
+    <p>这个页面还没有捕获到媒体资源</p>
+    <p class="hint">播放视频、往下滚一屏，或刷新页面后再打开</p>
+  </div>
+
+  <footer>
+    <button id="dlAll" class="ghost">全部直下</button>
+    <button id="ndmAll" class="ghost">全部给 NDM</button>
+    <span class="tip">HLS 自动合并</span>
+  </footer>
+
+  <script src="nameutil.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

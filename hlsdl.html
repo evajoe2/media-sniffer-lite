@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+  <meta charset="utf-8" />
+  <title>HLS 分片下载 — Media Sniffer Lite</title>
+  <style>
+    :root { --line:#e5e7eb; --muted:#6b7280; --accent:#2563eb; --ok:#16a34a; --danger:#dc2626; }
+    * { box-sizing: border-box; }
+    body {
+      max-width: 760px; margin: 0 auto; padding: 28px 22px 60px;
+      font: 14px/1.6 "Segoe UI","Microsoft YaHei",system-ui,sans-serif; color:#1c1f23;
+    }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    .sub { color: var(--muted); font-size: 12.5px; word-break: break-all; margin-bottom: 18px; }
+    .card { border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:16px; }
+    .kv { display:flex; justify-content:space-between; gap:16px; font-size:13px; padding:3px 0; }
+    .kv span:first-child { color: var(--muted); flex:none; }
+    .kv span:last-child { word-break: break-all; text-align:right; }
+    .bar { height:8px; border-radius:5px; background:#eef2ff; overflow:hidden; margin:14px 0 10px; }
+    .grid { display:flex; flex-wrap:wrap; gap:2px; margin:12px 0 8px; max-height:96px; overflow:auto;
+            padding:8px; border:1px solid var(--line); border-radius:8px; background:#fbfcfe; }
+    .grid i { width:6px; height:6px; border-radius:1px; background:#e5e7eb; display:block; }
+    .grid i.active { background:#f59e0b; }
+    .grid i.done { background:#22c55e; }
+    .grid i.fail { background:#dc2626; }
+    .legend { font-size:11.5px; color:var(--muted); margin-bottom:4px; }
+    .legend b { font-weight:600; }
+    .legend .lg { display:inline-block; width:8px; height:8px; border-radius:1px; margin:0 3px 0 10px; vertical-align:middle; }
+    #fill { height:100%; width:0; background:var(--accent); transition:width .15s linear; }
+    #status { font-size:13px; }
+    #status.ok { color: var(--ok); }
+    #status.err { color: var(--danger); }
+    #status.warn { color: #f59e0b; }
+    pre { margin-top:14px; max-height:320px; overflow:auto; padding:12px; border-radius:8px;
+          background:#f8fafc; border:1px solid var(--line); font-size:12px; line-height:1.5; white-space:pre-wrap; }
+    button { font:inherit; padding:7px 16px; border-radius:7px; border:1px solid var(--line);
+             background:#fff; color:var(--accent); cursor:pointer; }
+    button:hover { background:#f3f4f6; }
+    button:disabled { opacity:.45; cursor:default; }
+    button:disabled:hover { background:#fff; }
+    #pause[data-phase="on"] { color:#b45309; border-color:#fcd34d; background:#fffbeb; }
+    #pause[data-phase="on"]:hover { background:#fef3c7; }
+    .ctl { display:inline-block; font-size:13px; color:var(--muted); margin-right:12px; }
+    .ctl select { font:inherit; padding:5px 8px; border-radius:6px; border:1px solid var(--line);
+                  background:#fff; color:#1c1f23; cursor:pointer; }
+    a.link { color: var(--accent); }
+
+    .ver { font-size:11.5px; color:var(--muted); font-weight:400; margin-left:6px; }
+    .ver::before { content:"v"; opacity:.65; }
+  </style>
+</head>
+<body>
+  <h1>HLS 分片下载 <span class="ver" id="ver"></span></h1>
+  <div class="sub" id="src"></div>
+
+  <div class="card">
+    <div class="kv"><span>类型</span><span id="kType">—</span></div>
+    <div class="kv"><span>分片数</span><span id="kSegs">—</span></div>
+    <div class="kv"><span>时长</span><span id="kDur">—</span></div>
+    <div class="kv"><span>加密</span><span id="kEnc">—</span></div>
+    <div class="kv"><span>并发通道数</span><span id="kConc">—</span></div>
+    <div class="kv"><span>实时占用</span><span id="kActive">—</span></div>
+    <div class="kv"><span>实时速度</span><span id="kSpeed">—</span></div>
+    <div class="kv"><span>输出格式</span><span id="kOut">—</span></div>
+    <div class="bar"><div id="fill"></div></div>
+    <div class="legend">分片状态
+      <span class="lg" style="background:#f59e0b"></span>下载中
+      <span class="lg" style="background:#22c55e"></span>已完成
+      <span class="lg" style="background:#dc2626"></span>失败
+      <span class="lg" style="background:#e5e7eb"></span>待下载
+    </div>
+    <div class="grid" id="grid"></div>
+    <div id="status">准备中…</div>
+  </div>
+
+  <div class="card">
+    <button id="pause" data-phase="off" disabled>暂停</button>
+    <label class="ctl">并发通道 <select id="conc"></select></label>
+    <button id="again" disabled>重新下载</button>
+    <button id="ndm">交给 Neat Download Manager</button>
+    <a class="link" id="saveLink" style="display:none;margin-left:14px" download>手动保存（浏览器拦截时用）</a>
+    <pre id="log"></pre>
+  </div>
+
+  <script src="nameutil.js"></script>
+  <script src="hlsdl.js"></script>
+</body>
+</html>

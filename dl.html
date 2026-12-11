@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+  <meta charset="utf-8" />
+  <title>多线程下载 — Media Sniffer Lite</title>
+  <style>
+    :root { --line:#e5e7eb; --muted:#6b7280; --accent:#2563eb; --ok:#16a34a; --danger:#dc2626; }
+    * { box-sizing: border-box; }
+    body {
+      max-width: 760px; margin: 0 auto; padding: 28px 22px 60px;
+      font: 14px/1.6 "Segoe UI","Microsoft YaHei",system-ui,sans-serif; color:#1c1f23;
+    }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    .sub { color: var(--muted); font-size: 12.5px; word-break: break-all; margin-bottom: 18px; }
+    .card { border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:16px; }
+    .kv { display:flex; justify-content:space-between; gap:16px; font-size:13px; padding:3px 0; }
+    .kv span:first-child { color: var(--muted); flex:none; }
+    .kv span:last-child { word-break: break-all; text-align:right; }
+    .bar { height:8px; border-radius:5px; background:#eef2ff; overflow:hidden; margin:14px 0 10px; }
+    #fill { height:100%; width:0; background:var(--accent); transition:width .15s linear; }
+    #status { font-size:13px; }
+    #status.ok { color: var(--ok); }
+    #status.err { color: var(--danger); }
+    #status.warn { color: #f59e0b; }
+    pre { margin-top:14px; max-height:320px; overflow:auto; padding:12px; border-radius:8px;
+          background:#f8fafc; border:1px solid var(--line); font-size:12px; line-height:1.5; white-space:pre-wrap; }
+    button { font:inherit; padding:7px 16px; border-radius:7px; border:1px solid var(--line);
+             background:#fff; color:var(--accent); cursor:pointer; }
+    button:hover { background:#f3f4f6; }
+    button:disabled { opacity:.5; cursor:default; }
+    a.link { color: var(--accent); }
+
+    .opt { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:12px 0 2px;
+           padding-top:12px; border-top:1px dashed var(--line); font-size:13px; }
+    .opt label { color: var(--muted); flex:none; }
+    .opt + .opt { margin-top:8px; padding-top:0; border-top:0; }
+    select, input[type=number] { font:inherit; padding:5px 8px; border:1px solid var(--line); border-radius:7px;
+             background:#fff; color:inherit; cursor:pointer; }
+    input[type=number] { width:76px; }
+    .opt .hint { color: var(--muted); font-size:11.5px; flex:1 1 100%; }
+    .act { margin-top:16px; }
+    #start { background: var(--accent); color:#fff; border-color: var(--accent); font-weight:600; padding:9px 26px; }
+    #start:hover:not(:disabled) { background:#1d4ed8; }
+    #start:disabled { background:#93c5fd; border-color:#93c5fd; color:#fff; }
+    #pause { margin-left:12px; padding:9px 24px; font-weight:600; }
+    #pause[data-phase="paused"] { background:#f59e0b; border-color:#f59e0b; color:#fff; }
+    #pause[data-phase="paused"]:hover:not(:disabled) { background:#d97706; }
+
+    .ver { font-size:11.5px; color:var(--muted); font-weight:400; margin-left:6px; }
+    .ver::before { content:"v"; opacity:.65; }
+  </style>
+</head>
+<body>
+  <h1>多线程下载 <span class="ver" id="ver"></span></h1>
+  <div class="sub" id="src"></div>
+
+  <div class="card">
+    <div class="kv"><span>体积</span><span id="kSize">—</span></div>
+    <div class="kv"><span>分段支持</span><span id="kRange">—</span></div>
+    <div class="kv"><span>本次并发数</span><span id="kConc">—</span></div>
+    <div class="kv"><span>本次分段</span><span id="kSegNow">—</span></div>
+    <div class="kv"><span>实时占用</span><span id="kActive">—</span></div>
+    <div class="kv"><span>实时速度</span><span id="kSpeed">—</span></div>
+    <div class="kv"><span>输出文件</span><span id="kOut">—</span></div>
+    <div class="bar"><div id="fill"></div></div>
+    <div id="status">载入设置中…</div>
+
+    <div class="opt">
+      <label for="kSeg">分段方式</label>
+      <select id="kSeg"><option value="0">自动（= 并发数）</option></select>
+      <span class="hint">分段数可多于并发数，多出的段排队下载；「自动」= 按并发数切段。服务器忽略 Range 时仍会退回单线程。</span>
+    </div>
+
+    <div class="opt">
+      <label for="kConcInput">并发数（连接数）</label>
+      <input type="number" id="kConcInput" min="1" max="32" step="1" value="8" />
+      <span class="hint">同时开几条连接，1–32。改完即时保存，下次沿用。</span>
+    </div>
+
+    <div class="act">
+      <button id="start">开始下载</button>
+      <button id="pause" data-phase="off" disabled>暂停</button>
+    </div>
+    <div class="hint" style="margin-top:8px">暂停不会丢弃已下载的分段：点击后停止发放新连接，正在传输的段跑完即停；点「继续」从剩余分段接着下。</div>
+  </div>
+
+  <div class="card">
+    <button id="ndm">交给 Neat Download Manager</button>
+    <a class="link" id="saveLink" style="display:none;margin-left:14px" download>手动保存（浏览器拦截时用）</a>
+    <pre id="log"></pre>
+  </div>
+
+  <script src="nameutil.js"></script>
+<script src="dl.js"></script>
+</body>
+</html>
